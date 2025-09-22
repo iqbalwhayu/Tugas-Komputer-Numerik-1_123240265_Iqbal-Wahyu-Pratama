@@ -1,0 +1,88 @@
+% Tugas1_123240265_IqbalWahyuPratama.m
+% Program Octave untuk menyelesaikan persamaan non-linear
+% menggunakan Metode Bisection dan Regula-Falsi
+% Disusun oleh: Iqbal Wahyu Pratama
+% NIM: 123240265
+
+clc;
+clear;
+format long;   
+
+% ========================
+% Definisi Persamaan
+% ========================
+% Persamaan 1: x^2 + 4x - 21
+f1 = @(x) x.^2 + 4*x - 21;
+
+% Persamaan 2: x^3 - 5x^2 - x + 5
+f2 = @(x) x.^3 - 5*x.^2 - x + 5;
+
+% ========================
+% Parameter
+% ========================
+toleransi = 1e-6;     % batas error toleransi
+maks_iterasi = 100;   % maksimum iterasi
+
+% ========================
+% Fungsi Metode BISECTION
+% ========================
+function akar = bisection(fungsi, a, b, toleransi, maks_iterasi)
+  if fungsi(a)*fungsi(b) > 0
+    error('Tidak ada perubahan tanda pada interval [%f,%f]', a, b);
+  end
+  for i = 1:maks_iterasi
+    c = (a + b) / 2;
+    if abs(fungsi(c)) < toleransi || (b - a)/2 < toleransi
+      akar = c;
+      return;
+    end
+    if fungsi(a)*fungsi(c) < 0
+      b = c;
+    else
+      a = c;
+    end
+  end
+  akar = (a + b)/2;
+end
+
+% ========================
+% Fungsi Metode REGULA-FALSI
+% ========================
+function akar = regula_falsi(fungsi, a, b, toleransi, maks_iterasi)
+  if fungsi(a)*fungsi(b) > 0
+    error('Tidak ada perubahan tanda pada interval [%f,%f]', a, b);
+  end
+  for i = 1:maks_iterasi
+    c = b - (fungsi(b)*(a - b))/(fungsi(a) - fungsi(b));
+    if abs(fungsi(c)) < toleransi
+      akar = c;
+      return;
+    end
+    if fungsi(a)*fungsi(c) < 0
+      b = c;
+    else
+      a = c;
+    end
+  end
+  akar = c;
+end
+
+% ========================
+% Penyelesaian Persamaan 1
+% ========================
+disp('=== Persamaan 1: x^2 + 4x - 21 = 0 ===');
+a1 = 2; b1 = 5; % interval akar positif
+akar_bis1 = bisection(f1, a1, b1, toleransi, maks_iterasi);
+akar_rf1  = regula_falsi(f1, a1, b1, toleransi, maks_iterasi);
+fprintf('Metode Bisection    : x = %.12f\n', akar_bis1);
+fprintf('Metode Regula-Falsi : x = %.12f\n\n', akar_rf1);
+
+% ========================
+% Penyelesaian Persamaan 2
+% ========================
+disp('=== Persamaan 2: x^3 - 5x^2 - x + 5 = 0 ===');
+a2 = -2; b2 = 0; % interval akar negatif
+akar_bis2 = bisection(f2, a2, b2, toleransi, maks_iterasi);
+akar_rf2  = regula_falsi(f2, a2, b2, toleransi, maks_iterasi);
+fprintf('Metode Bisection    : x = %.12f\n', akar_bis2);
+fprintf('Metode Regula-Falsi : x = %.12f\n', akar_rf2);
